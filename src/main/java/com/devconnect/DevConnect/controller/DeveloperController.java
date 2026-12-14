@@ -1,18 +1,18 @@
+
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+
 import com.devconnect.DevConnect.service.DeveloperService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/api/v1/developers")
@@ -20,65 +20,81 @@ public class DeveloperController {
 
     private final DeveloperService developerService;
 
-    DeveloperController(DeveloperService developerService) {
+    public DeveloperController(DeveloperService developerService) {
         this.developerService = developerService;
     }
 
-
+    // 1. Get all developers
     @GetMapping
-    public List<Developer> getAllDevelopers() {
+    public ResponseEntity<List<DeveloperResponse>> getAllDevelopers() {
 
-        return ResponseEntity.ok(developerService.getAllDevelopers()).getBody();
+        List<DeveloperResponse> developers =
+                developerService.getAllDevelopers();
+
+        return ResponseEntity.ok(developers);
     }
 
-    // Path Variable
+    // 2. Get developer by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
-        Optional<Developer> developer = developerService.getDeveloperById(id);
-
-        if(developer.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(developer.get());
-
-    }
-
-    @GetMapping("/search")
-    public List<Developer> getDevelopersBySkill(
-            @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int cpunt
+    public ResponseEntity<DeveloperResponse> getDeveloperById(
+            @PathVariable Long id
     ) {
 
-        return ResponseEntity.ok().body(developerService.getDeveloperBySkill(skill)).getBody();
+        DeveloperResponse developer =
+                developerService.getDeveloperById(id);
+
+        return ResponseEntity.ok(developer);
     }
 
+    // 3. Search developers by skill
+    @GetMapping("/search")
+    public ResponseEntity<List<DeveloperResponse>> searchDevelopersBySkill(
+            @RequestParam String skill
+    ) {
+
+        List<DeveloperResponse> developers =
+                developerService.getDeveloperBySkill(skill);
+
+        return ResponseEntity.ok(developers);
+    }
+
+    // 4. Create a new developer
     @PostMapping
+    public ResponseEntity<DeveloperResponse> createDeveloper(
+            @RequestBody CreateDeveloperRequest request
+    ) {
 
-    public ResponseEntity<Developer> createDeveloper(
-            @RequestBody CreateDeveloperRequest createDeveloperRequest) {
+        DeveloperResponse createdDeveloper =
+                developerService.createDeveloper(request);
 
-        Developer newDeveloper = developerService.createDeveloper(developer);
-        if(newDeveloper == null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-
-
-        return ResponseEntity.status(HttpStatus.CREATED).
-                body(newDeveloper);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdDeveloper);
     }
 
+    // 5. Replace developer details (PUT)
     @PutMapping("/{id}")
-    public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
+    public ResponseEntity<DeveloperResponse> replaceDeveloper(
+            @PathVariable Long id,
+            @RequestBody UpdateDeveloperRequest request
+    ) {
 
-        return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
+        DeveloperResponse updatedDeveloper =
+                developerService.replaceDeveloper(id, request);
+
+        return ResponseEntity.ok(updatedDeveloper);
     }
 
+    // 6. Partially update developer details (PATCH)
     @PatchMapping("/{id}")
-    public ResponseEntity<Developer> updateDeveloper(@PathVariable Long id,
-                                                     @RequestBody Map<String, Object> updates) {
-        return ResponseEntity.ok(developerService.updateDeveloper(id, updates));
-    }
+    public ResponseEntity<DeveloperResponse> updateDeveloper(
+            @PathVariable Long id,
+            @RequestBody PatchDeveloperRequest request
+    ) {
 
+        DeveloperResponse updatedDeveloper =
+                developerService.updateDeveloper(id, request);
+
+        return ResponseEntity.ok(updatedDeveloper);
+    }
 }

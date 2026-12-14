@@ -8,83 +8,61 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
 //public class DeveloperId implements Serializable {
 //    private String id;
 //    private String phoneNumber;
 //}
 
 @Entity
-@Table(name = "developers"
-)
+@Table(name = "developers")
 public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name",
-            nullable = false,
-            length = 100)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "phoneNumber",
-            nullable = false,
-            unique = true,
-            length = 255)
+    @Column(name = "phoneNumber", nullable = false, unique = true, length = 255)
     private String phoneNumber;
 
-    @Column(name = "email",
-            nullable = false,
-            unique = true,
-            length = 255)
+    @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(name = "bio",
-            nullable = false,
-            length = 1000)
+    @Column(name = "bio", nullable = false, length = 1000)
     private String bio;
 
     @Column(name = "city")
     private String city;
 
-
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "developer_skills",  // Join Table Name
-            joinColumns = @JoinColumn(name = "developer_id"),   // FK pointing to this(Developer) entity
+    @JoinTable(name = "developer_skills", // Join Table Name
+            joinColumns = @JoinColumn(name = "developer_id"), // FK pointing to this(Developer) entity
             inverseJoinColumns = @JoinColumn(name = "skill_id") // FK pointing to the inverse entity (Skill)
     )
     private List<Skill> skills = new ArrayList<>();
 
-    @Column(name ="linkedin_url")
+    @Column(name = "linkedin_url")
     private String linkedInURL;
 
-    @Column(name ="github_url")
+    @Column(name = "github_url")
     private String githubInURL;
 
-    @Column(name ="years_of_experience")
+    @Column(name = "years_of_experience")
     private Double yearsOfExperience;
 
-    @Column(name="created_at", updatable = false)
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name="updated_at")
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(
-            mappedBy = "projectOwner",
-            fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL
-    )
+    @OneToMany(mappedBy = "projectOwner", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Project> ownedProjects = new ArrayList<>();
 
-    @OneToMany(
-            mappedBy = "developer",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY
-    )
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY)
     private List<ProjectMember> joinedProjects = new ArrayList<>();
 
     @PrePersist
@@ -97,9 +75,9 @@ public class Developer {
         updatedAt = LocalDateTime.now();
     }
 
-
     // Empty Constructor (No - arg constructor) --> Required by JPA
-    public Developer() {}
+    public Developer() {
+    }
 
     public Developer(String name, String email, String phoneNumber) {
         this.name = name;
@@ -147,9 +125,7 @@ public class Developer {
 
     // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        }
+        this.skills = (skills == null) ? new ArrayList<>() : skills;
     }
 
     public void addSkill(Skill skill) {
@@ -160,9 +136,11 @@ public class Developer {
     }
 
     public void addSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+
+        if (skills != null) {
             this.skills.addAll(skills);
         }
     }
@@ -193,6 +171,10 @@ public class Developer {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public String getCity() {
